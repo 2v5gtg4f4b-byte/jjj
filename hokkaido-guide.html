@@ -1,0 +1,467 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
+<title>北海道 食日記｜自費美食指南</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Shippori+Mincho:wght@500;600;800&family=Noto+Sans+TC:wght@400;500;700;900&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --night-1:#131c33;
+    --night-2:#1c2a4a;
+    --paper:#f6f1e5;
+    --paper-dim:#ece4d2;
+    --lantern:#e2914a;
+    --lantern-glow:#f6b56b;
+    --ember:#bd4330;
+    --ice:#9fc0cf;
+    --ink:#2a2418;
+  }
+  *{box-sizing:border-box; -webkit-tap-highlight-color:transparent;}
+  html,body{margin:0;padding:0;}
+  body{
+    background:var(--night-1);
+    font-family:'Noto Sans TC', sans-serif;
+    color:var(--ink);
+    min-height:100vh;
+  }
+  @media (prefers-reduced-motion: reduce){
+    *{animation-duration:0.01ms !important; transition-duration:0.01ms !important;}
+  }
+
+  /* ---------- snowfall ---------- */
+  #snow{position:fixed; inset:0; pointer-events:none; z-index:0; overflow:hidden;}
+  .flake{
+    position:absolute; top:-10px; border-radius:50%;
+    background:rgba(255,255,255,0.85);
+    animation:fall linear infinite;
+  }
+  @keyframes fall{
+    to{ transform:translateY(110vh) translateX(var(--drift,0px)); }
+  }
+
+  /* ---------- hero ---------- */
+  .hero{
+    position:relative;
+    padding:56px 24px 90px;
+    background:
+      radial-gradient(ellipse at 20% -10%, rgba(226,145,74,0.20), transparent 55%),
+      radial-gradient(ellipse at 85% 0%, rgba(159,192,207,0.14), transparent 50%),
+      linear-gradient(180deg, var(--night-1) 0%, var(--night-2) 100%);
+    text-align:center;
+    overflow:hidden;
+    z-index:1;
+  }
+  .hero-eyebrow{
+    color:var(--ice);
+    letter-spacing:0.35em;
+    font-size:11px;
+    font-weight:500;
+    text-transform:uppercase;
+    margin-bottom:18px;
+    opacity:0.85;
+  }
+  .hero h1{
+    font-family:'Shippori Mincho', serif;
+    font-weight:800;
+    font-size:clamp(34px, 9vw, 50px);
+    color:var(--paper);
+    margin:0 0 10px;
+    line-height:1.25;
+    letter-spacing:0.04em;
+  }
+  .hero h1 .accent{ color:var(--lantern-glow); }
+  .hero p{
+    color:rgba(246,241,229,0.72);
+    font-size:14px;
+    max-width:420px;
+    margin:0 auto;
+    line-height:1.9;
+  }
+  .hero-mark{
+    margin-top:28px;
+    display:inline-flex;
+    align-items:center;
+    gap:10px;
+    color:var(--lantern-glow);
+    font-size:12px;
+    letter-spacing:0.15em;
+  }
+  .hero-mark::before, .hero-mark::after{
+    content:"";
+    width:28px; height:1px;
+    background:rgba(226,145,74,0.5);
+  }
+
+  /* torn paper edge under hero */
+  .tear{
+    position:relative;
+    height:26px;
+    margin-top:-26px;
+    z-index:2;
+    background:var(--paper);
+    clip-path:polygon(0% 100%,2% 40%,5% 100%,8% 45%,11% 100%,14% 42%,17% 100%,20% 46%,23% 100%,26% 40%,29% 100%,32% 44%,35% 100%,38% 42%,41% 100%,44% 46%,47% 100%,50% 40%,53% 100%,56% 44%,59% 100%,62% 42%,65% 100%,68% 46%,71% 100%,74% 40%,77% 100%,80% 44%,83% 100%,86% 42%,89% 100%,92% 46%,95% 100%,98% 40%,100% 100%,100% 100%,0% 100%);
+  }
+
+  /* ---------- main ---------- */
+  main{
+    position:relative;
+    z-index:2;
+    background:var(--paper);
+    padding:8px 0 60px;
+  }
+
+  /* day tabs styled as hanging lanterns */
+  .tabs{
+    display:flex;
+    gap:10px;
+    overflow-x:auto;
+    padding:6px 20px 26px;
+    scrollbar-width:none;
+  }
+  .tabs::-webkit-scrollbar{display:none;}
+  .tab{
+    flex:0 0 auto;
+    position:relative;
+    padding:14px 18px 12px;
+    border-radius:4px 4px 30px 30px;
+    background:var(--paper-dim);
+    border:1px solid rgba(42,36,24,0.10);
+    font-family:'Shippori Mincho', serif;
+    font-weight:600;
+    font-size:14px;
+    color:rgba(42,36,24,0.55);
+    cursor:pointer;
+    transition:all .25s ease;
+    white-space:nowrap;
+  }
+  .tab::before{
+    content:"";
+    position:absolute;
+    top:-7px; left:50%; transform:translateX(-50%);
+    width:2px; height:8px;
+    background:rgba(42,36,24,0.25);
+  }
+  .tab .sub{
+    display:block;
+    font-family:'Noto Sans TC', sans-serif;
+    font-weight:400;
+    font-size:10px;
+    letter-spacing:0.08em;
+    margin-top:3px;
+    opacity:0.8;
+  }
+  .tab.active{
+    background:linear-gradient(180deg, var(--lantern-glow), var(--lantern));
+    color:#3a1f0a;
+    box-shadow:0 8px 20px -6px rgba(226,145,74,0.55);
+    transform:translateY(-2px);
+  }
+  .tab.active::before{ background:var(--ember); }
+
+  section.day{
+    display:none;
+    padding:0 20px;
+    animation:fadeIn .35s ease;
+  }
+  section.day.active{ display:block; }
+  @keyframes fadeIn{ from{opacity:0; transform:translateY(6px);} to{opacity:1; transform:translateY(0);} }
+
+  .day-head{
+    display:flex;
+    align-items:baseline;
+    gap:10px;
+    margin:6px 0 4px;
+    padding-bottom:12px;
+    border-bottom:1px dashed rgba(42,36,24,0.25);
+  }
+  .day-head .pin{ font-size:16px; }
+  .day-head h2{
+    font-family:'Shippori Mincho', serif;
+    font-size:20px;
+    margin:0;
+    font-weight:600;
+  }
+  .day-head .loc{
+    font-size:11px;
+    color:rgba(42,36,24,0.55);
+    margin-left:auto;
+    text-align:right;
+    line-height:1.5;
+  }
+
+  .count{
+    font-size:11px;
+    color:rgba(42,36,24,0.5);
+    margin:10px 0 16px;
+    letter-spacing:0.05em;
+  }
+
+  /* restaurant card */
+  .card{
+    position:relative;
+    background:#fffdf8;
+    border-radius:14px;
+    padding:18px 18px 16px 20px;
+    margin-bottom:14px;
+    box-shadow:0 2px 0 rgba(42,36,24,0.04), 0 10px 24px -16px rgba(42,36,24,0.25);
+    border:1px solid rgba(42,36,24,0.07);
+  }
+  .card::before{
+    content:"";
+    position:absolute; left:0; top:14px; bottom:14px; width:4px;
+    border-radius:4px;
+    background:var(--cat-color, var(--lantern));
+  }
+  .card-top{
+    display:flex;
+    align-items:flex-start;
+    justify-content:space-between;
+    gap:10px;
+    margin-bottom:8px;
+  }
+  .card-name{
+    font-family:'Shippori Mincho', serif;
+    font-weight:600;
+    font-size:17px;
+    color:var(--ink);
+    text-decoration:none;
+    display:inline-flex;
+    align-items:center;
+    gap:6px;
+    line-height:1.4;
+  }
+  .card-name .go{
+    font-size:10px;
+    color:#8b6b3f;
+    border:1px solid rgba(139,107,63,0.4);
+    border-radius:20px;
+    padding:2px 8px;
+    white-space:nowrap;
+    flex-shrink:0;
+  }
+  .badge{
+    flex-shrink:0;
+    font-size:10.5px;
+    font-weight:700;
+    padding:4px 10px;
+    border-radius:20px;
+    background:var(--cat-tint, #f1e6d3);
+    color:var(--cat-color, #8b6b3f);
+    white-space:nowrap;
+    letter-spacing:0.03em;
+  }
+  .card-desc{
+    font-size:13px;
+    line-height:1.85;
+    color:rgba(42,36,24,0.82);
+    margin:0;
+  }
+  .warn{
+    margin-top:10px;
+    display:flex;
+    align-items:flex-start;
+    gap:6px;
+    font-size:11.5px;
+    color:var(--ember);
+    background:rgba(189,67,48,0.07);
+    border:1px solid rgba(189,67,48,0.18);
+    padding:7px 10px;
+    border-radius:8px;
+    line-height:1.6;
+  }
+
+  .stamp-btn{
+    position:absolute;
+    top:14px; right:14px;
+    width:30px; height:30px;
+    border-radius:50%;
+    border:1.5px solid rgba(42,36,24,0.2);
+    background:transparent;
+    color:rgba(42,36,24,0.3);
+    font-size:14px;
+    display:flex; align-items:center; justify-content:center;
+    cursor:pointer;
+    transition:all .2s ease;
+  }
+  .stamp-btn.done{
+    border-color:var(--ember);
+    color:var(--ember);
+    background:rgba(189,67,48,0.08);
+    transform:rotate(-8deg) scale(1.05);
+  }
+
+  footer{
+    text-align:center;
+    padding:34px 20px 10px;
+    color:rgba(42,36,24,0.4);
+    font-size:11px;
+    letter-spacing:0.1em;
+  }
+</style>
+</head>
+<body>
+
+<div id="snow"></div>
+
+<div class="hero">
+  <div class="hero-eyebrow">Hokkaido Gourmet Guide · 2026</div>
+  <h1>北海道<span class="accent">食</span>日記</h1>
+  <p>行程中第一、三、四天的自費晚 / 中餐精選。點餐廳名稱直接開啟地圖導航，吃過的可以蓋上小印章。</p>
+  <div class="hero-mark">自費美食指南</div>
+</div>
+<div class="tear"></div>
+
+<main>
+  <div class="tabs" id="tabs"></div>
+  <div id="days"></div>
+  <footer>祝旅途圓滿愉快，美食享用過癮 ❄</footer>
+</main>
+
+<script>
+const DATA = [
+  {
+    day:"第一天", meal:"晚餐", loc:"函館住宿附近\n(鄰近 OMO5 函館)", pin:"📍",
+    items:[
+      {name:"烤肉 幸樂苑", cat:"炭火燒肉", color:"#bd4330", tint:"#f5e2de",
+        desc:"隱藏在巷弄中的高 CP 值在地老店！店內僅約 5 桌，充滿道地日式溫馨感。必點入口即化的 A5 黑毛和牛、厚切 Q 彈多汁牛舌與在地烤羊肉。",
+        map:"烤肉 幸樂苑 函館"},
+      {name:"燒肉 菊池", cat:"高級燒肉", color:"#8b4a2e", tint:"#efe0d3",
+        desc:"時尚摩登風格，主打北海道頂級「白老牛」。使用駒岳頂級木炭高溫鎖住肉汁，其「內臟套餐」經過極細心前處理，為每日限量售完為止的招牌。",
+        map:"燒肉 菊池 函館"},
+      {name:"幸運小丑漢堡 站前店", cat:"地區限定速食", color:"#c8862c", tint:"#f6ecd8",
+        desc:"函館限定必吃冠軍！食材講求地產地消。除了招牌中華雞腿堡，亦供應咖哩飯與蛋包飯，營業至 22:00，非常適合下飛機入住飯店後隨時享用。",
+        map:"ラッキーピエロ 函館駅前店"},
+      {name:"大門橫丁", cat:"屋台美食街", color:"#5c6f6a", tint:"#e5ece9",
+        desc:"充滿昭和復古感的日式路邊攤街，聚集超過 20 家小型餐館。散發溫馨熱鬧的庶民氣息，是體驗在地夜生活文化、品嚐多樣日式特色小吃的絕佳去處。",
+        map:"函館 大門横丁"}
+    ]
+  },
+  {
+    day:"第三天", meal:"中餐", loc:"旭川拉麵村內", pin:"📍",
+    items:[
+      {name:"拉麵 天金", cat:"旭川拉麵", color:"#b5762a", tint:"#f5ead4",
+        desc:"堅守「永不改變的味道」的經典排隊名店！主打傳統正宗的「醬油拉麵」，以豬骨為基底熬製出深邃濃郁的湯頭，連最後一滴湯都非常美味。",
+        warn:"注意：每週二固定公休。",
+        map:"らーめん天金 旭川ラーメン村"},
+      {name:"梅光軒", cat:"旭川拉麵", color:"#b5762a", tint:"#f5ead4",
+        desc:"1969 年創業的經典老字號代表，烹調強調使用大雪山系優質水源。獨特的海陸 W 雙重高湯（豬骨+雞骨+海鮮）搭配特製中細微彎麵條，層次豐富。",
+        warn:"注意：下午有中休時間 (15:30-17:00)。",
+        map:"梅光軒 旭川ラーメン村"},
+      {name:"拉麵 青葉", cat:"旭川拉麵", color:"#b5762a", tint:"#f5ead4",
+        desc:"1947 年起家的拉麵先驅老字號。海陸精華雙重高湯代代相傳，具有「湯頭不易變冷、麵條不易拉伸」的北海道特有特徵，讓人暖胃又滿足。",
+        warn:"注意：平日營業時間較短、週四公休。",
+        map:"青葉 旭川ラーメン村"}
+    ]
+  },
+  {
+    day:"第四天", meal:"晚餐", loc:"札幌狸小路商店街\n(自由夜訪行程)", pin:"📍",
+    items:[
+      {name:"湯咖哩 GARAKU 本店", cat:"北海道湯咖哩", color:"#c8862c", tint:"#f6ecd8",
+        desc:"狸小路周邊必吃冠軍！激推第一名「燉豬肉咖哩」，靈魂配料「炸花椰菜」擁有前所未見的迷人口感。辛香料層次豐富，人氣極高記得先抽號碼牌。",
+        map:"スープカレー GARAKU 本店 札幌"},
+      {name:"成吉思汗 達摩 4・4店", cat:"烤羊肉料理", color:"#5c6f6a", tint:"#e5ece9",
+        desc:"札幌代表性老字號，炭火直烤新鮮軟嫩、豪邁無腥味的精選羊肉。店內氣氛熱絡喧囂，一路營業至深夜，是體驗在地烤肉文化與享用宵夜的首選。",
+        map:"成吉思汗だるま 4条4丁目店 札幌"},
+      {name:"拉麵 赤星", cat:"味噌 / 傳統拉麵", color:"#b5762a", tint:"#f5ead4",
+        desc:"狸小路內評價極高的超高 CP 值排隊拉麵。強烈推薦「味噌拉麵」，湯頭濃郁飽滿且帶點微辣的唐辛子感，十分過癮，逛街前後都能方便前去。",
+        map:"らーめん赤星 狸小路 札幌"},
+      {name:"德壽 新羅亭", cat:"高級和牛燒肉", color:"#8b4a2e", tint:"#efe0d3",
+        desc:"精緻優雅的會席料理風格，主打以啤酒酵母飼養的頂級北海道「白老牛」，肉質濕潤、牛味濃郁。環境寬敞舒適，適合逛街後好好享受一頓。",
+        map:"徳寿 新羅亭 札幌"},
+      {name:"SAPPORO NIKUAZABU", cat:"寶藏代烤燒肉", color:"#8b4a2e", tint:"#efe0d3",
+        desc:"網路人氣極高！提供「全程專業桌邊代烤」服務，精準掌握完美火候。主打充滿驚喜、能吃到精選和牛各種稀有部位與內臟的 Omakase 套餐。",
+        map:"SAPPORO NIKUAZABU 札幌"},
+      {name:"牛角 狸小路店", cat:"平價連鎖燒肉", color:"#8b7a4a", tint:"#f0ecd8",
+        desc:"位於 MEGA 唐吉訶德大樓 5 樓，提供單點、吃到飽或套餐，價格親民且能划算吃到和牛。吃飽可以直接轉往樓下展開免稅大採購，行程流暢。",
+        map:"牛角 狸小路店 札幌"}
+    ]
+  }
+];
+
+const tabsEl = document.getElementById('tabs');
+const daysEl = document.getElementById('days');
+const visited = {};
+
+DATA.forEach((d, i) => {
+  const tab = document.createElement('button');
+  tab.className = 'tab' + (i===0 ? ' active' : '');
+  tab.innerHTML = `${d.day}<span class="sub">${d.meal}</span>`;
+  tab.onclick = () => switchDay(i);
+  tabsEl.appendChild(tab);
+
+  const section = document.createElement('section');
+  section.className = 'day' + (i===0 ? ' active' : '');
+  section.id = 'day-' + i;
+
+  const locHtml = d.loc.split('\n').join('<br>');
+  section.innerHTML = `
+    <div class="day-head">
+      <span class="pin">${d.pin}</span>
+      <h2>${d.day} ${d.meal}</h2>
+      <span class="loc">${locHtml}</span>
+    </div>
+    <div class="count">共 ${d.items.length} 間精選餐廳</div>
+    <div class="cards"></div>
+  `;
+
+  const cardsWrap = section.querySelector('.cards');
+  d.items.forEach((it, j) => {
+    const id = i + '-' + j;
+    const card = document.createElement('div');
+    card.className = 'card';
+    card.style.setProperty('--cat-color', it.color);
+    card.style.setProperty('--cat-tint', it.tint);
+    const mapUrl = 'https://www.google.com/maps/search/?api=1&query=' + encodeURIComponent(it.map);
+    card.innerHTML = `
+      <button class="stamp-btn" data-id="${id}" title="標記已吃過">✓</button>
+      <div class="card-top">
+        <a class="card-name" href="${mapUrl}" target="_blank" rel="noopener">
+          ${it.name}<span class="go">開地圖 ↗</span>
+        </a>
+      </div>
+      <span class="badge">${it.cat}</span>
+      <p class="card-desc" style="margin-top:10px;">${it.desc}</p>
+      ${it.warn ? `<div class="warn">⚠️ ${it.warn}</div>` : ''}
+    `;
+    cardsWrap.appendChild(card);
+  });
+
+  daysEl.appendChild(section);
+});
+
+function switchDay(i){
+  document.querySelectorAll('.tab').forEach((t,idx)=>t.classList.toggle('active', idx===i));
+  document.querySelectorAll('section.day').forEach((s,idx)=>s.classList.toggle('active', idx===i));
+}
+
+daysEl.addEventListener('click', (e) => {
+  const btn = e.target.closest('.stamp-btn');
+  if(!btn) return;
+  const id = btn.dataset.id;
+  visited[id] = !visited[id];
+  btn.classList.toggle('done', visited[id]);
+});
+
+/* gentle snowfall */
+const snow = document.getElementById('snow');
+const N = 34;
+for(let k=0;k<N;k++){
+  const f = document.createElement('div');
+  f.className = 'flake';
+  const size = 2 + Math.random()*3;
+  f.style.width = size+'px';
+  f.style.height = size+'px';
+  f.style.left = Math.random()*100+'vw';
+  f.style.opacity = (0.3 + Math.random()*0.5).toFixed(2);
+  const dur = 9 + Math.random()*12;
+  f.style.animationDuration = dur+'s';
+  f.style.animationDelay = (-Math.random()*dur)+'s';
+  f.style.setProperty('--drift', (Math.random()*60-30)+'px');
+  snow.appendChild(f);
+}
+</script>
+</body>
+</html>
